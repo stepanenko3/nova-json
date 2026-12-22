@@ -82,7 +82,6 @@ export default {
 
     data: () => ({
         value: [],
-        rows: [],
     }),
 
     setup() {
@@ -171,7 +170,7 @@ export default {
                 this.currentField.fields.map((fieldPayload) => {
                     const field = {
                         ...fieldPayload,
-                        value: value[fieldPayload.attribute] || "",
+                        value: value[fieldPayload.attribute] ?? "",
                         originalAttribute: fieldPayload.attribute,
                         validationKey: `${this.currentField.validationKey}.${index}.${fieldPayload.attribute}`,
                         attribute: `${this.currentField.attribute}[${index}][${fieldPayload.attribute}]`,

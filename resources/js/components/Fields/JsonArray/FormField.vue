@@ -65,7 +65,6 @@ export default {
 
     data: () => ({
         value: [],
-        rows: [],
     }),
 
     setup() {

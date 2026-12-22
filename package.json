@@ -1,31 +1,19 @@
 {
-  "private": true,
-  "scripts": {
-    "dev": "npm run development",
-    "development": "mix",
-    "watch": "mix watch",
-    "watch-poll": "mix watch -- --watch-options-poll=1000",
-    "hot": "mix watch --hot",
-    "prod": "npm run production",
-    "production": "mix --production",
-    "nova:install": "npm --prefix='../../vendor/laravel/nova' ci"
-  },
-  "devDependencies": {
-    "@vue/compiler-sfc": "^3.2.22",
-    "form-backend-validation": "^2.3.3",
-    "laravel-mix": "^6.0.41",
-    "laravel-nova-ui": "^0.4.12",
-    "lodash": "^4.17.21",
-    "postcss": "^8.3.11",
-    "vue-loader": "^16.8.3"
-  },
-  "dependencies": {
-    "dot-object": "^2.1.4",
-    "luxon": "^3.3.0",
-    "mime": "^3.0.0",
-    "object-to-formdata": "^4.4.2",
-    "sortablejs": "^1.15.0",
-    "toastedjs": "^0.0.2",
-    "uniqid": "^5.4.0"
-  }
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite build --watch",
+        "build": "vite build",
+        "test": "node tests/js/fields.test.cjs"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^6.1.2",
+        "jsdom": "^31.3.0",
+        "lodash": "^4.17.21",
+        "vite": "^8.4.5",
+        "vue": "^3.5.48"
+    },
+    "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+    }
 }
