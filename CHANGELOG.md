@@ -7,8 +7,9 @@
 - Fix: row fields with arrow notation (`attributes->name`) showed empty on the form and detail page, and saving the form then cleared them (PR #23).
 - Fix: `->readonly()` on a `JsonRepeatable` / `JsonArray` still showed "Add Row" and the delete buttons and left its rows editable (#22).
 - Fix: `->fillUsing()` on a `JsonRepeatable` / `JsonArray` was ignored.
+- Fix: row fields sat beside their labels in a 3/5-wide column at every nesting level, so nested inputs shrank to a few pixels (#24). Row fields are now stacked and full width.
 - Docs: the big example uses Nova 5's own tabs (#17); row field options and limits are listed.
-- Tests: PHPUnit against a test-only Nova stand-in in `tests/Fixtures/nova-stub`.
+- Tests: PHPUnit against a test-only Nova stand-in in `tests/Fixtures/nova-stub` (the same tests also pass against Laravel Nova 5.12.3).
 
 ## 5.0.0 (unreleased)
 - Requires Laravel Nova 5 and PHP 8.1+. Nova 4 users stay on 4.x.

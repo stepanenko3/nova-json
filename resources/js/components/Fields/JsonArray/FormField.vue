@@ -146,6 +146,8 @@ export default {
                 validationKey: `${this.currentField.validationKey}.${index}`,
                 attribute: `${this.currentField.attribute}[${index}]`,
                 readonly: Boolean(this.currentField.readonly || this.currentField.field.readonly),
+                // The input takes the row's width instead of 3/5 of it (#24).
+                fullWidth: true,
             }));
         },
     },

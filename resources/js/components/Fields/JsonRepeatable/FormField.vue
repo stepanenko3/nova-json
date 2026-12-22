@@ -185,6 +185,10 @@ export default {
                         ...fieldPayload,
                         value: rowValue(value, fieldPayload.attribute) ?? "",
                         readonly: Boolean(this.currentField.readonly || fieldPayload.readonly),
+                        // Label above a full-width input: side by side, each nesting
+                        // level took 1/5 + 3/5 of an already narrow row (#24).
+                        stacked: true,
+                        fullWidth: true,
                         originalAttribute: fieldPayload.attribute,
                         validationKey: `${this.currentField.validationKey}.${index}.${fieldPayload.attribute}`,
                         attribute: `${this.currentField.attribute}[${index}][${fieldPayload.attribute}]`,

@@ -24,7 +24,7 @@ abstract class Field implements JsonSerializable
 
     public $fillCallback;
 
-    public $defaultCallback;
+    protected $defaultCallback;
 
     public $readonlyCallback;
 
@@ -100,7 +100,7 @@ abstract class Field implements JsonSerializable
         return $this->fillAttribute($request, $requestAttribute ?? $this->attribute, $model, $attribute);
     }
 
-    public function fillAttribute(NovaRequest $request, string $requestAttribute, object $model, string $attribute)
+    protected function fillAttribute(NovaRequest $request, string $requestAttribute, object $model, string $attribute)
     {
         if (isset($this->fillCallback)) {
             return call_user_func($this->fillCallback, $request, $model, $attribute, $requestAttribute);
