@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.0.1
 - Fix: a `JsonRepeatable` / `JsonArray` nested in a `JsonRepeatable` row was saved as the raw request array: its row fields were skipped and its rules (and its children's) were not applied (PR #27).
 - Fix: rows added on the form ignored the row fields' `->default()` (#35), on create and update forms.
 - Fix: row fields whose key the row did not have yet were not submitted: an untouched new row was lost, and a Boolean ticked in a row was not saved (Nova's checkbox fires no native change event).
