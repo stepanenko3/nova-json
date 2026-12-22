@@ -16,15 +16,15 @@
         }
     ],
     "require": {
-        "php": ">=8.0",
-        "laravel/nova": "^4.0|^5.0"
+        "php": "^8.1",
+        "laravel/nova": "^5.0"
     },
-    "repositories": [
-        {
+    "repositories": {
+        "nova": {
             "type": "composer",
-            "url": "https://laravel-nova.site"
+            "url": "https://nova.laravel.com"
         }
-    ],
+    },
     "autoload": {
         "psr-4": {
             "Stepanenko3\\NovaJson\\": "src/"

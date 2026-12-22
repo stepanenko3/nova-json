@@ -19,8 +19,10 @@ The `JSON` field wrapper allows you to specify multiple fields which will be res
 
 ## Requirements
 
-- `php: >=8.0`
-- `laravel/nova: ^4.0`
+- `php: ^8.1`
+- `laravel/nova: ^5.0`
+
+For Laravel Nova 4 use the previous major version of this package.
 
 ## Installation
 
