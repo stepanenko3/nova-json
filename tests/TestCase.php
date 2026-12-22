@@ -32,8 +32,8 @@ abstract class TestCase extends Orchestra
     }
 
     /** A request as Nova builds it from the form's FormData. */
-    protected function request(array $input): NovaRequest
+    protected function request(array $input, array $files = []): NovaRequest
     {
-        return NovaRequest::create("/nova-api/posts", "POST", $input);
+        return NovaRequest::create('/nova-api/posts', 'POST', $input, [], $files);
     }
 }
