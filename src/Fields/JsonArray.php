@@ -8,12 +8,12 @@ use Laravel\Nova\Http\Requests\NovaRequest;
 
 class JsonArray extends Field
 {
+    use ResolvesRowFields;
     use SupportsDependentFields;
 
     public Field $field;
 
     public $component = 'nova-json-array-field';
-
 
     public function field(Field $field): self
     {
@@ -24,30 +24,54 @@ class JsonArray extends Field
 
     public function fill(NovaRequest $request, $model)
     {
-        $model->{$this->attribute} = null;
+        return $this->fillAttribute($request, $this->attribute, $model, $this->attribute);
+    }
 
-        foreach (($request[$this->attribute] ?? []) as $index => $fieldset) {
+    /**
+     * Fills each value through the field. Called by fill() for this field, and by a
+     * parent JsonRepeatable when this field is nested in one of its rows.
+     */
+    public function fillAttribute(NovaRequest $request, $requestAttribute, $model, $attribute): mixed
+    {
+        if (isset($this->fillCallback)) {
+            return parent::fillAttribute($request, $requestAttribute, $model, $attribute);
+        }
+
+        $model->{$attribute} = null;
+
+        $rows = $this->rowsFromRequest($request, $requestAttribute, onlyArrays: false);
+        $rowsRequest = new NovaRequest($rows);
+
+        foreach (array_keys($rows) as $index) {
             $this->field->fillAttribute(
-                request: new NovaRequest($request[$this->attribute]),
-                requestAttribute: $index,
+                request: $rowsRequest,
+                requestAttribute: (string) $index,
                 model: $model,
-                attribute: "{$this->attribute}->{$index}",
+                attribute: "{$attribute}->{$index}",
             );
         }
+
+        return null;
     }
 
     public function getRules(NovaRequest $request): array
     {
-        return [
-            $this->attribute => is_callable($this->rules) ? call_user_func($this->rules, $request) : $this->rules,
-            $this->attribute . '.*' => is_callable($this->field->rules) ? call_user_func($this->field->rules, $request) : $this->field->rules,
-        ];
+        return $this->nestedRules($request, $this->attribute);
+    }
+
+    /** This field's rules and its value field's rules, keyed under $key (e.g. "items.*.tags"). */
+    public function nestedRules(NovaRequest $request, string $key): array
+    {
+        return array_merge(
+            [$key => $this->rulesOf($this, $request)],
+            $this->childRules($this->field, $request, "{$key}.*"),
+        );
     }
 
     public function jsonSerialize(): array
     {
         return array_merge(parent::jsonSerialize(), [
-            'field' => $this->field,
+            'field' => $this->serializeRowField($this->field, app(NovaRequest::class)),
         ]);
     }
 }

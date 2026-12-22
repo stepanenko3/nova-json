@@ -86,15 +86,27 @@ JsonRepeatable::make('Mails For Countries', 'mails->countries')
     ]),
 ```
 
+### Row fields
+
+- `->default()` on a row field fills that field in every row added with "Add Row".
+- To open the create form with some empty rows, give the repeatable a default: `JsonRepeatable::make(...)->default([[], [], []])`.
+- `->readonly()` on a `JsonRepeatable` / `JsonArray` hides "Add Row" and the delete buttons and makes its rows read-only.
+- Row fields may use arrow notation to reach nested keys of a row: `Text::make('Name', 'attributes->name')`.
+- A `JsonRepeatable` or `JsonArray` may be nested in a `JsonRepeatable` row; its own row fields and rules apply.
+- Not supported in rows: file / image fields, and `dependsOn()` between fields of the same row.
+
 ## The Big Example
+
+The tabs below are Nova 5's own (`Laravel\Nova\Tabs\Tab`).
 
 ```php
 use Stepanenko3\NovaJson\Fields\JsonArray;
 use Stepanenko3\NovaJson\Fields\JsonRepeatable;
+use Laravel\Nova\Tabs\Tab; // Nova 5's own tabs
 ...
 
-new Tabs('JSON', [
-    'Address' => [
+Tab::group('JSON', [
+    Tab::make('Address', [
         Text::make('Country', 'settings->address->country')
             ->rules([
                 'required',
@@ -157,8 +169,8 @@ new Tabs('JSON', [
                     }
                 },
             ),
-    ],
-    'Brand' => [
+    ]),
+    Tab::make('Brand', [
         Color::make('Primary Color', 'settings->brand->colors->primary')
             ->rules([
                 'required',
@@ -168,8 +180,8 @@ new Tabs('JSON', [
             ->rules([
                 'required',
             ]),
-    ],
-    'Links' => [
+    ]),
+    Tab::make('Links', [
         Text::make('Website', 'settings->links->website')
             ->rules(['required', 'string', 'nullable', 'min:3', 'url']),
 
@@ -178,8 +190,8 @@ new Tabs('JSON', [
 
         Text::make('Android', 'settings->links->android')
             ->rules(['string', 'nullable', 'min:3', 'url']),
-    ],
-    'Mailing' => [
+    ]),
+    Tab::make('Mailing', [
         JsonArray::make('Mails', 'settings->mails->main')
             ->fullWidth()
             ->rules([
@@ -226,8 +238,8 @@ new Tabs('JSON', [
                             ]),
                     ),
             ]),
-    ],
-    'Tiles' => [
+    ]),
+    Tab::make('Tiles', [
         JsonRepeatable::make('Tiles', 'settings->tiles')
             ->fullWidth()
             ->stacked()
@@ -261,8 +273,8 @@ new Tabs('JSON', [
                         'primary' => 'Primary',
                     ]),
             ]),
-    ],
-    'Demo' => [
+    ]),
+    Tab::make('Demo', [
         JsonRepeatable::make('Layouts', 'settings->layouts')
             ->fullWidth()
             ->stacked()
@@ -316,7 +328,7 @@ new Tabs('JSON', [
                             ]),
                     ),
             ]),
-    ]
+    ]),
 ]),
 ```
 
