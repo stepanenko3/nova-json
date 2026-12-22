@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.1.0
+- New: `JsonRepeatable::table()` shows rows as a table, one column per row field, on the form and detail page (#13).
+- New: `dependsOn()` between fields of one `JsonRepeatable` row, on create and update forms (#19). Row fields sync through the package's route `PATCH /nova-vendor/stepanenko3/nova-json/{resource}/sync/{resourceId?}` (Nova API middleware, create/update authorization), since Nova's own sync endpoints only know top-level fields.
+- New: `File` / `Image` fields in `JsonRepeatable` rows (#32): uploads are stored into their row, each row shows its own file or preview, and a row keeps its file and any keys no row field covers when the form is saved again. `->prunable()` deletes a replaced file after save. A row's file cannot be deleted or downloaded on its own (Nova's routes only know top-level fields); files in a `JsonArray` are not supported.
+- Change: row fields are submitted under a stable row key instead of the row's index (`items[row-3][name]`), with a hidden `items[row-3][__origin]` naming the stored row it came from. Rules stay `items.*.name`.
+- Fix: help text of row fields was not shown.
+- Fix: validation messages of row fields name the field ("The Name field is required") instead of its key.
+
 ## 5.0.1
 - Fix: a `JsonRepeatable` / `JsonArray` nested in a `JsonRepeatable` row was saved as the raw request array: its row fields were skipped and its rules (and its children's) were not applied (PR #27).
 - Fix: rows added on the form ignored the row fields' `->default()` (#35), on create and update forms.

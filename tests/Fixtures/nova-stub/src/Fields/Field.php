@@ -22,6 +22,10 @@ abstract class Field implements JsonSerializable
 
     public $value;
 
+    public $resource;
+
+    public $resolveCallback;
+
     public $fillCallback;
 
     protected $defaultCallback;
@@ -80,9 +84,15 @@ abstract class Field implements JsonSerializable
         return (bool) value($this->readonlyCallback, $request);
     }
 
-    public function resolve($resource, $attribute = null): void
+    public function resolve($resource, ?string $attribute = null): void
     {
+        $this->resource = $resource;
         $this->value = $this->resolveAttribute($resource, $attribute ?? $this->attribute);
+    }
+
+    public function getValidationAttributeNames(NovaRequest $request): array
+    {
+        return [$this->attribute => $this->name];
     }
 
     protected function resolveAttribute($resource, string $attribute): mixed

@@ -14,7 +14,9 @@ The `JSON` field wrapper allows you to specify multiple fields which will be res
 
 - Fields for JSON keys
 - Array of fields
-- Repeatable field groups
+- Repeatable field groups, as panels or as a table (`->table()`)
+- `dependsOn()` between fields of one row
+- File and image fields in rows
 - Works with Tabs
 
 ## Requirements
@@ -93,7 +95,61 @@ JsonRepeatable::make('Mails For Countries', 'mails->countries')
 - `->readonly()` on a `JsonRepeatable` / `JsonArray` hides "Add Row" and the delete buttons and makes its rows read-only.
 - Row fields may use arrow notation to reach nested keys of a row: `Text::make('Name', 'attributes->name')`.
 - A `JsonRepeatable` or `JsonArray` may be nested in a `JsonRepeatable` row; its own row fields and rules apply.
-- Not supported in rows: file / image fields, and `dependsOn()` between fields of the same row.
+- Keys of a stored row that no row field covers are kept when the row is saved again.
+- Row fields are submitted under a row key, not the row's position (`data->gallery[row-3][photo]`), so a row keeps its errors and files when rows above it are deleted. Give row fields their rules with `->rules()`; they are checked as `data->gallery.*.photo`.
+
+### Table layout
+
+`->table()` shows the rows of a `JsonRepeatable` as a table: one column per row field, with the field names as headers, on the form and on the detail page. It suits rows of a few short fields (Text, Number, Boolean, Select).
+
+```php
+JsonRepeatable::make('Lines', 'data->lines')
+    ->table()
+    ->fields([
+        Text::make('Name', 'name')->rules('required'),
+        Number::make('Qty', 'qty'),
+        Boolean::make('Active', 'active'),
+    ]),
+```
+
+### `dependsOn()` in a row
+
+A row field may depend on other fields **of the same row**: its keys name row fields, and the callback gets that row's values. It runs on create and update forms.
+
+```php
+JsonRepeatable::make('Addresses', 'data->addresses')
+    ->fields([
+        Select::make('Country', 'country')->options(['UA' => 'Ukraine', 'PL' => 'Poland']),
+
+        Text::make('City', 'city')
+            ->readonly()
+            ->dependsOn(['country'], function (Text $field, NovaRequest $request, FormData $formData) {
+                if ($formData->country) {
+                    $field->readonly(false);
+                }
+            }),
+    ]),
+```
+
+Nova's own sync endpoints only know top-level fields, so row fields sync through the package's route, `PATCH /nova-vendor/stepanenko3/nova-json/{resource}/sync/{resourceId?}`. It runs under Nova's API middleware and checks the user may create or update the resource. A row field cannot depend on a field outside its row.
+
+### File and image fields in rows
+
+`File`, `Image` and the other Nova file fields work in `JsonRepeatable` rows: the stored path goes into the row (`{"caption": "...", "photo": "abc.png"}`), the form and detail page show each row's own file or preview, and a row keeps its file when the form is saved again, even after rows above it were deleted.
+
+```php
+JsonRepeatable::make('Gallery', 'data->gallery')
+    ->fields([
+        Text::make('Caption', 'caption'),
+        Image::make('Photo', 'photo')->disk('public')->prunable(),
+    ]),
+```
+
+Limits:
+
+- The file of a row cannot be deleted or downloaded on its own: Nova's delete and download routes only know top-level fields. Replace it by uploading another file, or delete the row.
+- With `->prunable()`, a replaced file is deleted from the disk after the model is saved. Files of deleted rows stay on the disk.
+- File fields in a `JsonArray` are not supported; use a `JsonRepeatable` with one field.
 
 ## The Big Example
 
