@@ -48,11 +48,21 @@ const FormTextField = {
   template: '<input class="child" :data-attr="field.attribute" :readonly="readonly" :value="value" @input="value = $event.target.value; $emit(\'change\')">',
 };
 
+// Like Nova's Boolean: its Checkbox toggles the value with no native "change" event,
+// so the repeatable's @change never records the key in the row.
+const FormBooleanField = {
+  props: ['field'],
+  data() { return { value: !!this.field.value }; },
+  methods: { fill(fd) { fd.append(this.field.attribute, +this.value); } },
+  template: '<span class="bool" @click="value = !value"></span>',
+};
+
 async function mount(componentName, field, props = {}) {
   const root = win.document.createElement('div'); win.document.body.appendChild(root);
   const app = Vue.createApp({ components: { F: registered[componentName] }, data: () => ({ field }), template: '<F ref="f" :field="field" resource-name="posts" mode="form" :index="0" :resource="{}" resource-id="1" />' });
   app.component('DefaultField', { template: '<div><slot name="field"></slot></div>' });
   app.component('form-text-field', FormTextField);
+  app.component('form-boolean-field', FormBooleanField);
   app.component('form-nova-json-repeatable-field', registered['form-nova-json-repeatable-field']);
   app.component('form-nova-json-array-field', registered['form-nova-json-array-field']);
   app.component('PanelItem', { props: ['field'], template: '<div><slot name="value"></slot></div>' });
@@ -167,6 +177,21 @@ const fd = () => { const out = []; return { append: (k, v) => out.push([k, v]), 
     fields: [{ attribute: 'attributes->name', component: 'text-field' }],
   });
   assert.deepStrictEqual([...det.root.querySelectorAll('span.detail')].map((s) => s.textContent), ['test']);
+
+  // Reported on Nova 5.12.3: a Boolean ticked in a row was not saved, because fill()
+  // only walked the row's own keys and the checkbox never added "active".
+  const bool = await mount('form-nova-json-repeatable-field', {
+    attribute: 'countries', validationKey: 'countries', value: [{ country: 'UA' }],
+    fields: [{ attribute: 'country', component: 'text-field' }, { attribute: 'active', component: 'boolean-field' }],
+  });
+  bool.root.querySelector('span.bool').click(); await Vue.nextTick();
+  const d7 = fd(); bool.f.fill(d7);
+  assert.deepStrictEqual(d7.out, [['countries[0][country]', 'UA'], ['countries[0][active]', 1]], 'ticked Boolean is submitted');
+
+  // #24: row fields are stacked, full width and compact, so nested rows keep usable inputs.
+  const layout = ({ stacked, fullWidth, compact }) => ({ stacked, fullWidth, compact });
+  assert.deepStrictEqual(layout(bool.f.rows[0].fields[0]), { stacked: true, fullWidth: true, compact: true });
+  assert.deepStrictEqual(layout(arr.f.rows[0]), { stacked: true, fullWidth: true, compact: true });
 
   console.log('OK: bundle registers 6 components; JsonArray/JsonRepeatable add/delete/fill, defaults, arrow keys, readonly, nesting and detail behave');
 })().catch((e) => { console.error('FAIL:', e.message); process.exit(1); });

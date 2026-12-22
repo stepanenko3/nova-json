@@ -36,7 +36,7 @@
                     "
                 />
 
-                <div v-if="!currentField.readonly" class="mb-4 px-8">
+                <div v-if="!currentField.readonly" class="mb-3 px-3 md:!px-4">
                     <Button
                         type="button"
                         state="danger"
@@ -185,10 +185,12 @@ export default {
                         ...fieldPayload,
                         value: rowValue(value, fieldPayload.attribute) ?? "",
                         readonly: Boolean(this.currentField.readonly || fieldPayload.readonly),
-                        // Label above a full-width input: side by side, each nesting
-                        // level took 1/5 + 3/5 of an already narrow row (#24).
+                        // Label above a full-width input, with Nova's compact padding:
+                        // side by side, each nesting level took 1/5 + 3/5 of an
+                        // already narrow row (#24).
                         stacked: true,
                         fullWidth: true,
+                        compact: true,
                         originalAttribute: fieldPayload.attribute,
                         validationKey: `${this.currentField.validationKey}.${index}.${fieldPayload.attribute}`,
                         attribute: `${this.currentField.attribute}[${index}][${fieldPayload.attribute}]`,

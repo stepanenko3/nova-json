@@ -28,7 +28,7 @@
                     @change="() => update(row.rowKey, index)"
                 />
 
-                <div v-if="!currentField.readonly" class="py-5 px-6 md:px-8">
+                <div v-if="!currentField.readonly" class="py-3 px-3">
                     <Button
                         type="button"
                         state="danger"
@@ -146,8 +146,12 @@ export default {
                 validationKey: `${this.currentField.validationKey}.${index}`,
                 attribute: `${this.currentField.attribute}[${index}]`,
                 readonly: Boolean(this.currentField.readonly || this.currentField.field.readonly),
-                // The input takes the row's width instead of 3/5 of it (#24).
+                // Label above a full-width input, with Nova's compact padding: side by
+                // side, labels and padding left a nested row's input a few dozen
+                // pixels wide (#24).
+                stacked: true,
                 fullWidth: true,
+                compact: true,
             }));
         },
     },
