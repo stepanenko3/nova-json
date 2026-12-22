@@ -28,7 +28,7 @@
                     @change="() => update(row.rowKey, index)"
                 />
 
-                <div class="py-5 px-6 md:px-8">
+                <div v-if="!currentField.readonly" class="py-3 px-3">
                     <Button
                         type="button"
                         state="danger"
@@ -39,6 +39,7 @@
             </div>
 
             <div
+                v-if="!currentField.readonly"
                 class="flex items-center py-5 md:py-2 px-6 md:px-8 md:mt-0 cursor-pointer border-2 font-bold border-dashed border-gray-200 dark:border-gray-700 hover:border-primary-500 rounded-lg"
                 @click="addRow"
             >
@@ -94,7 +95,8 @@ export default {
 
         addRow() {
             this.rowKeys.push(uniqueId("row-"));
-            this.value.push("");
+            // Start with the field's default() value (sent as rowDefault).
+            this.value.push(this.currentField.field.rowDefault ?? "");
 
             this.emitChange();
         },
@@ -143,6 +145,13 @@ export default {
                 originalAttribute: this.currentField.field.attribute,
                 validationKey: `${this.currentField.validationKey}.${index}`,
                 attribute: `${this.currentField.attribute}[${index}]`,
+                readonly: Boolean(this.currentField.readonly || this.currentField.field.readonly),
+                // Label above a full-width input, with Nova's compact padding: side by
+                // side, labels and padding left a nested row's input a few dozen
+                // pixels wide (#24).
+                stacked: true,
+                fullWidth: true,
+                compact: true,
             }));
         },
     },

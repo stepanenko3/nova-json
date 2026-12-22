@@ -36,7 +36,7 @@
                     "
                 />
 
-                <div class="mb-4 px-8">
+                <div v-if="!currentField.readonly" class="mb-3 px-3 md:!px-4">
                     <Button
                         type="button"
                         state="danger"
@@ -47,6 +47,7 @@
             </div>
 
             <div
+                v-if="!currentField.readonly"
                 class="flex items-center py-5 md:py-2 px-6 md:px-8 md:mt-0 cursor-pointer border-2 font-bold border-dashed border-gray-200 dark:border-gray-700 hover:border-primary-500 rounded-lg"
                 @click="addRow"
             >
@@ -67,6 +68,7 @@ import {
 } from "laravel-nova";
 import { ref } from "vue";
 import uniqueId from "lodash/uniqueId";
+import rowValue from "../../../rowValue";
 
 export default {
     mixins: [DependentFormField, HandlesValidationErrors],
@@ -99,10 +101,12 @@ export default {
     },
 
     methods: {
+        // Every row field fills the form data, also those the user has not changed
+        // (a new row has no keys of its own until a field fires "change").
         fill(formData) {
-            this.value.map((value, index) => {
-                Object.keys(value).map((key) => {
-                    const fieldRef = this.fieldRefs[this.refKey(this.rowKeys[index], key)];
+            this.rowKeys.forEach((rowKey) => {
+                this.currentField.fields.forEach((fieldPayload) => {
+                    const fieldRef = this.fieldRefs[this.refKey(rowKey, fieldPayload.attribute)];
 
                     if (fieldRef?.fill) {
                         fieldRef.fill(formData);
@@ -112,8 +116,17 @@ export default {
         },
 
         addRow() {
+            const row = {};
+
+            // Start the row with the fields' default() values (sent as rowDefault).
+            this.currentField.fields.forEach((fieldPayload) => {
+                if (fieldPayload.rowDefault !== undefined && fieldPayload.rowDefault !== null) {
+                    row[fieldPayload.attribute] = fieldPayload.rowDefault;
+                }
+            });
+
             this.rowKeys.push(uniqueId("row-"));
-            this.value.push({});
+            this.value.push(row);
 
             this.emitChange();
         },
@@ -170,7 +183,14 @@ export default {
                 this.currentField.fields.map((fieldPayload) => {
                     const field = {
                         ...fieldPayload,
-                        value: value[fieldPayload.attribute] ?? "",
+                        value: rowValue(value, fieldPayload.attribute) ?? "",
+                        readonly: Boolean(this.currentField.readonly || fieldPayload.readonly),
+                        // Label above a full-width input, with Nova's compact padding:
+                        // side by side, each nesting level took 1/5 + 3/5 of an
+                        // already narrow row (#24).
+                        stacked: true,
+                        fullWidth: true,
+                        compact: true,
                         originalAttribute: fieldPayload.attribute,
                         validationKey: `${this.currentField.validationKey}.${index}.${fieldPayload.attribute}`,
                         attribute: `${this.currentField.attribute}[${index}][${fieldPayload.attribute}]`,

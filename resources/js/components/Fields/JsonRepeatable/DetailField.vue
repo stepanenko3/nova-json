@@ -20,6 +20,7 @@
 
 <script setup>
 import { computed } from "vue";
+import rowValue from "../../../rowValue";
 
 const props = defineProps({
     index: {
@@ -45,11 +46,11 @@ const props = defineProps({
 });
 
 const rows = computed(function () {
-    return props.field.value.map((value, index) => {
-        return props.field.fields.map((fieldPayload) => ({
+    return (props.field.value ?? []).map((value) =>
+        props.field.fields.map((fieldPayload) => ({
             ...fieldPayload,
-            value: value[fieldPayload.attribute],
-        }));
-    });
+            value: rowValue(value, fieldPayload.attribute),
+        })),
+    );
 });
 </script>

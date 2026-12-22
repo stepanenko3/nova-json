@@ -3,13 +3,14 @@
 namespace Stepanenko3\NovaJson\Fields;
 
 use Laravel\Nova\Fields\Field;
+use Laravel\Nova\Fields\FieldCollection;
 use Laravel\Nova\Fields\SupportsDependentFields;
 use Laravel\Nova\Http\Requests\NovaRequest;
-use Laravel\Nova\Fields\FieldCollection;
 use Laravel\Nova\Util;
 
 class JsonRepeatable extends Field
 {
+    use ResolvesRowFields;
     use SupportsDependentFields;
 
     public $fields;
@@ -30,28 +31,49 @@ class JsonRepeatable extends Field
 
     public function fill(NovaRequest $request, $model)
     {
-        $model->{$this->attribute} = null;
+        return $this->fillAttribute($request, $this->attribute, $model, $this->attribute);
+    }
 
-        foreach(($request[$this->attribute] ?? []) as $index => $fieldset) {
-            foreach($this->fields as $field) {
+    /**
+     * Fills each row through the child fields. Called by fill() for this field, and by a
+     * parent JsonRepeatable / JsonArray when this field is nested in one of its rows.
+     */
+    public function fillAttribute(NovaRequest $request, $requestAttribute, $model, $attribute): mixed
+    {
+        if (isset($this->fillCallback)) {
+            return parent::fillAttribute($request, $requestAttribute, $model, $attribute);
+        }
+
+        $model->{$attribute} = null;
+
+        foreach ($this->rowsFromRequest($request, $requestAttribute) as $index => $row) {
+            $rowRequest = new NovaRequest($row);
+
+            foreach ($this->fields as $field) {
                 $field->fillAttribute(
-                    request: new NovaRequest($request[$this->attribute][$index]),
+                    request: $rowRequest,
                     requestAttribute: $field->attribute,
                     model: $model,
-                    attribute: "{$this->attribute}->{$index}->{$field->attribute}",
+                    attribute: "{$attribute}->{$index}->{$field->attribute}",
                 );
             }
         }
+
+        return null;
     }
 
     public function getRules(NovaRequest $request): array
     {
-        $rules = [
-            $this->attribute => is_callable($this->rules) ? call_user_func($this->rules, $request) : $this->rules,
-        ];
+        return $this->nestedRules($request, $this->attribute);
+    }
 
-        foreach($this->fields as $field) {
-            $rules["{$this->attribute}.*.{$field->attribute}"] = is_callable($field->rules) ? call_user_func($field->rules, $request) : $field->rules;
+    /** This field's rules and its child fields' rules, keyed under $key (e.g. "items.*.links"). */
+    public function nestedRules(NovaRequest $request, string $key): array
+    {
+        $rules = [$key => $this->rulesOf($this, $request)];
+
+        foreach ($this->fields as $field) {
+            $rules = array_merge($rules, $this->childRules($field, $request, "{$key}.*.{$field->attribute}"));
         }
 
         return $rules;
@@ -59,8 +81,10 @@ class JsonRepeatable extends Field
 
     public function jsonSerialize(): array
     {
+        $request = app(NovaRequest::class);
+
         return array_merge(parent::jsonSerialize(), [
-            'fields' => $this->fields,
+            'fields' => $this->fields?->map(fn (Field $field) => $this->serializeRowField($field, $request))->values()->all(),
         ]);
     }
 }

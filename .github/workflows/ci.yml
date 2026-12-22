@@ -30,3 +30,34 @@ jobs:
           coverage: none
       - name: Lint PHP
         run: find src -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+        laravel: ['12', '13']
+        include:
+          - laravel: '12'
+            testbench: '10'
+          - laravel: '13'
+            testbench: '11'
+        exclude:
+          - php: '8.2'
+            laravel: '13'
+    name: PHPUnit (PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      # Laravel Nova is a paid package: use the test-only stand-in from tests/Fixtures.
+      - name: Use the Nova stub
+        run: composer config repositories.nova '{"type":"path","url":"tests/Fixtures/nova-stub","options":{"symlink":false}}'
+      - name: Install dependencies
+        run: |
+          composer require "orchestra/testbench:^${{ matrix.testbench }}.0" --dev --no-interaction --no-update
+          composer update --prefer-dist --no-interaction
+      - run: vendor/bin/phpunit
